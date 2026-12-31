@@ -343,6 +343,13 @@
                                     Reset
                                 </button>
                             </div>
+                            <div class="mt-2">
+                                <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+                                    <label for="inCompanyLogoSize">Company Logo Size</label>
+                                    <span id="outCompanyLogoSizeVal" class="font-mono text-royal">52px</span>
+                                </div>
+                                <input type="range" id="inCompanyLogoSize" min="32" max="80" step="2" value="52" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#0018c2]">
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -512,7 +519,7 @@
                     <div class="ticket-card header-card-accent px-5 py-4 flex items-center justify-between gap-4 avoid-break">
                         <div>
                             <div class="flex items-center gap-2.5">
-                                <div id="outCompanyLogoWrap" class="w-11 h-11 flex-shrink-0 flex items-center justify-center"></div>
+                                <div id="outCompanyLogoWrap" class="flex-shrink-0 flex items-center justify-center"></div>
                                 <span id="outBrand" class="print-royal text-[26px] font-bold tracking-tight text-[#0018c2] leading-none">mynztrip.com</span>
                             </div>
                             <div class="flex items-center gap-1.5 mt-1.5 text-gray-500">
@@ -804,9 +811,16 @@
         function renderCompanyLogo() {
             const wrap = document.getElementById('outCompanyLogoWrap');
             if (!wrap) return;
+            const sizeSlider = document.getElementById('inCompanyLogoSize');
+            const logoHeight = sizeSlider ? parseInt(sizeSlider.value, 10) || 52 : 52;
+            const sizeLabel = document.getElementById('outCompanyLogoSizeVal');
+            if (sizeLabel) sizeLabel.textContent = `${logoHeight}px`;
+
             if (customCompanyLogoDataUrl) {
-                wrap.innerHTML = `<img src="${customCompanyLogoDataUrl}" alt="Company Logo" style="width: 44px; height: 44px; object-fit: contain;" />`;
+                wrap.className = 'flex-shrink-0 flex items-center justify-center';
+                wrap.innerHTML = `<img src="${customCompanyLogoDataUrl}" alt="Company Logo" style="max-height: ${logoHeight}px; max-width: 180px; width: auto; height: auto; object-fit: contain; display: block;" />`;
             } else {
+                wrap.className = 'w-11 h-11 flex-shrink-0 flex items-center justify-center';
                 wrap.innerHTML = DEFAULT_COMPANY_LOGO_SVG;
             }
         }
@@ -1067,9 +1081,9 @@
             bindField('inTermInsurance', 'outTermInsurance');
             bindField('inTermReschedule', 'outTermReschedule');
             bindField('inTermCancel', 'outTermCancel');
-
-            // Company Logo Upload & Reset
+            // Company Logo Upload, Size Slider & Reset
             document.getElementById('inCompanyLogo').addEventListener('change', handleCompanyLogoUpload);
+            document.getElementById('inCompanyLogoSize').addEventListener('input', renderCompanyLogo);
             document.getElementById('resetCompanyLogoBtn').addEventListener('click', resetCompanyLogo);
             document.getElementById('syncCopyrightCheck').addEventListener('change', (e) => {
                 if (e.target.checked) {
