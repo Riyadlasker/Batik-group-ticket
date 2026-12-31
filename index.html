@@ -49,13 +49,14 @@
         .a4-page {
             width: 100%;
             max-width: 210mm;
-            min-height: 277mm;
+            min-height: 296mm;
             background-color: #f0f2f5;
             margin: 0 auto 24px auto;
             padding: 7mm 8mm;
             border-radius: 4px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
             position: relative;
+            box-sizing: border-box;
         }
 
         /* Tightened Page 1 vertical rhythm to fit full Rescheduling term */
@@ -144,16 +145,16 @@
             color: #374151;
         }
 
-        /* Exact Print Styles - Strictly 2 A4 Pages, No Editor/Header */
-        body.is-printing .editor-panel,
-        body.is-printing .top-bar,
-        body.is-printing .no-print,
+        /* Print safety class toggled via JS */
+        body.is-printing #topBar,
         body.is-printing #editorPanel,
-        body.is-printing #topBar {
+        body.is-printing .no-print,
+        body.is-printing .page-badge {
             display: none !important;
             visibility: hidden !important;
         }
 
+        /* Bulletproof 2-Page A4 Print Styles */
         @media print {
             @page {
                 size: A4 portrait;
@@ -172,15 +173,11 @@
             header,
             aside,
             nav,
-            .top-bar,
-            .editor-panel,
-            #editorPanel,
             #topBar,
+            #editorPanel,
             #toggleEditorBtn,
             .no-print,
-            .page-label,
-            .page-badge,
-            .print-hidden {
+            .page-badge {
                 display: none !important;
                 visibility: hidden !important;
                 width: 0 !important;
@@ -188,10 +185,7 @@
                 overflow: hidden !important;
             }
             .app-shell,
-            .workspace,
             .preview-area,
-            .preview-container,
-            .print-wrapper,
             #ticketPrintRoot {
                 display: block !important;
                 width: 210mm !important;
@@ -216,6 +210,8 @@
                 overflow: hidden !important;
                 display: flex !important;
                 flex-direction: column !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .a4-page.page-1 {
                 gap: 9px !important;
@@ -235,13 +231,18 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
+            .print-royal {
+                color: #0018c2 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
 </head>
 <body class="bg-[#e5e7eb] text-slate-800 font-sans antialiased">
 
-    <!-- Top Mobile / Action Bar (Hidden on Print) -->
-    <header id="topBar" class="top-bar no-print bg-[#0018c2] text-white shadow-md sticky top-0 z-30">
+    <!-- Top Action Bar (Hidden on Print) -->
+    <header id="topBar" class="no-print bg-[#0018c2] text-white shadow-md sticky top-0 z-30">
         <div class="max-w-full mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg border-2 border-white/80 flex items-center justify-center bg-white/10">
@@ -269,10 +270,10 @@
     </header>
 
     <!-- Main Split-Screen Layout -->
-    <div class="app-shell workspace flex flex-col lg:flex-row min-h-[calc(100vh-52px)]">
+    <div class="app-shell flex flex-col lg:flex-row min-h-[calc(100vh-52px)]">
 
-        <!-- LEFT SIDEBAR (~340px, hidden on print) -->
-        <aside id="editorPanel" class="editor-panel no-print w-full lg:w-[340px] xl:w-[360px] bg-white border-r border-slate-300 lg:h-[calc(100vh-52px)] lg:overflow-y-auto flex-shrink-0">
+        <!-- LEFT EDITOR SIDEBAR (~350px, hidden on print) -->
+        <aside id="editorPanel" class="no-print w-full lg:w-[350px] bg-white border-r border-slate-300 lg:h-[calc(100vh-52px)] lg:overflow-y-auto flex-shrink-0">
             <div class="p-4 space-y-4">
 
                 <!-- Primary Print Button -->
@@ -283,33 +284,33 @@
                     Print / Save as PDF
                 </button>
 
-                <!-- 1. Brand / Meta -->
+                <!-- 1. Brand & Booking Meta -->
                 <section class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-royal">Brand &amp; Booking Meta</h2>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Brand Name</label>
+                            <label for="inBrand" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Brand Name</label>
                             <input type="text" id="inBrand" value="mynztrip.com" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Email</label>
+                            <label for="inEmail" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Email</label>
                             <input type="email" id="inEmail" value="support@mynztrip.com" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Status</label>
+                            <label for="inStatus" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Status</label>
                             <input type="text" id="inStatus" value="BOOKED" class="w-full px-2 py-1.5 text-xs uppercase border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Booking Ref / PNR</label>
+                            <label for="inPnr" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Booking Ref / PNR</label>
                             <input type="text" id="inPnr" value="QXCQTE" class="w-full px-2 py-1.5 text-xs font-mono uppercase border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Date of Issue</label>
+                            <label for="inIssueDate" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Date of Issue</label>
                             <input type="text" id="inIssueDate" value="31 Dec 2026 2:34 PM" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div class="col-span-2 flex gap-1.5 items-end">
                             <div class="flex-1">
-                                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Document ID</label>
+                                <label for="inDocId" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Document ID</label>
                                 <input type="text" id="inDocId" value="NZ7281748101087799" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
                             <button id="generateDocIdBtn" type="button" class="px-2.5 py-1.5 text-[11px] font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded h-[30px]">
@@ -317,8 +318,31 @@
                             </button>
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Copyright Text</label>
+                            <label for="inCopyright" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Copyright Text</label>
                             <input type="text" id="inCopyright" value="© 2026 mynztrip.com - All rights reserved" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <label class="inline-flex items-center gap-1.5 mt-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="syncCopyrightCheck" checked class="rounded border-slate-300 text-royal focus:ring-blue-500">
+                                <span class="text-[10px] font-medium text-slate-600">Sync Copyright with Company Name</span>
+                            </label>
+                        </div>
+                        <div class="col-span-2 pt-2 border-t border-slate-200">
+                            <label class="block text-[10px] font-semibold text-slate-600 mb-1">Company Logo (Header)</label>
+                            <label for="inCompanyLogo" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-royal hover:bg-royalDark rounded-md shadow-sm cursor-pointer transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+                                </svg>
+                                Upload Company Logo (PNG/JPG/SVG)
+                            </label>
+                            <input type="file" id="inCompanyLogo" accept="image/*" class="hidden">
+                            <div class="flex items-center justify-between gap-2 mt-1.5">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <img id="companyLogoThumbPreview" src="" alt="Company Logo Preview" class="hidden w-7 h-7 rounded border border-slate-300 bg-white object-contain flex-shrink-0">
+                                    <p id="companyLogoUploadStatus" class="text-[10px] text-slate-500 truncate">Default: mynztrip.com SVG</p>
+                                </div>
+                                <button type="button" id="resetCompanyLogoBtn" class="hidden px-2 py-0.5 text-[10px] font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded flex-shrink-0">
+                                    Reset
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -339,36 +363,36 @@
                     <h2 class="text-xs font-bold uppercase tracking-wider text-royal">Flight Details</h2>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Trip Type</label>
+                            <label for="inTripType" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Trip Type</label>
                             <select id="inTripType" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="One Way" selected>One Way</option>
                                 <option value="Round Trip">Round Trip</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline PNR</label>
+                            <label for="inAirlinePnr" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline PNR</label>
                             <input type="text" id="inAirlinePnr" value="QXCQTE" class="w-full px-2 py-1.5 text-xs font-mono uppercase border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline Name</label>
+                            <label for="inAirline" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline Name</label>
                             <input type="text" id="inAirline" value="Batik Air" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Flight No</label>
+                            <label for="inFlightNo" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Flight No</label>
                             <input type="text" id="inFlightNo" value="OD-161" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Class</label>
+                            <label for="inCabin" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Class</label>
                             <input type="text" id="inCabin" value="Economy" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Duration</label>
+                            <label for="inDuration" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Duration</label>
                             <input type="text" id="inDuration" value="3h 50m" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline Logo Preset</label>
+                            <label for="inLogoPreset" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Airline Logo Preset</label>
                             <select id="inLogoPreset" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="batik" selected>Batik Air (OD.png)</option>
+                                <option value="batik" selected>Batik Air (OD.png / SVG)</option>
                                 <option value="airasia">AirAsia</option>
                                 <option value="malaysia">Malaysia Airlines</option>
                                 <option value="usbangla">US-Bangla Airlines</option>
@@ -378,7 +402,7 @@
                             </select>
                         </div>
                         <div class="col-span-2">
-                            <label for="inAirlineLogo" class="block text-[10px] font-semibold text-slate-600 mb-1">Batik Air / Custom Logo</label>
+                            <label class="block text-[10px] font-semibold text-slate-600 mb-1">Batik Air / Custom Logo</label>
                             <label for="inAirlineLogo" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-[#eb2200] hover:bg-[#c91d00] rounded-md shadow-sm cursor-pointer transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
@@ -388,7 +412,7 @@
                             <input type="file" id="inAirlineLogo" accept="image/*" class="hidden">
                             <div class="flex items-center justify-between gap-2 mt-1.5">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <img id="logoThumbPreview" src="" alt="Preview" class="hidden w-7 h-7 rounded border border-slate-300 bg-white object-contain flex-shrink-0">
+                                    <img id="logoThumbPreview" src="" alt="Airline Logo Preview" class="hidden w-7 h-7 rounded border border-slate-300 bg-white object-contain flex-shrink-0">
                                     <p id="logoUploadStatus" class="text-[10px] text-slate-500 truncate">Default: <code class="bg-slate-200 px-1 rounded">OD.png</code></p>
                                 </div>
                                 <button type="button" id="resetLogoBtn" class="hidden px-2 py-0.5 text-[10px] font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded flex-shrink-0">
@@ -424,20 +448,20 @@
                     <h2 class="text-xs font-bold uppercase tracking-wider text-royal">Baggage Allowance</h2>
                     <div class="grid grid-cols-3 gap-1.5">
                         <div class="col-span-3">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Route</label>
+                            <label for="inRoute" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Route</label>
                             <input type="text" id="inRoute" value="DAC → KUL" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white outline-none">
                         </div>
                         <div class="col-span-1">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Check-in</label>
+                            <label for="inCheckIn" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Check-in</label>
                             <input type="text" id="inCheckIn" value="35 KG" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white outline-none">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Hand Carry</label>
+                            <label for="inInHand" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Hand Carry</label>
                             <input type="text" id="inInHand" value="7 KG" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white outline-none">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Note</label>
+                        <label for="inBagNote" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Note</label>
                         <textarea id="inBagNote" rows="2" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white outline-none">Cabin: One 7 KG hand bag (max 115 cm L+W+H) allowed per customer. For contactless travel, place it under the front seat.</textarea>
                     </div>
                 </section>
@@ -447,27 +471,27 @@
                     <h2 class="text-xs font-bold uppercase tracking-wider text-royal">Terms &amp; Conditions</h2>
                     <div class="space-y-2 text-[11px]">
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">E-Booking Notice:</label>
+                            <label for="inTermNotice" class="font-semibold text-slate-700 block mb-0.5">E-Booking Notice:</label>
                             <textarea id="inTermNotice" rows="2" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">The terms of carriage, which are thus incorporated by reference, apply to transport and other services rendered by the carrier. You can get these terms from the issuing airline.</textarea>
                         </div>
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">Passport/Visa/Health:</label>
+                            <label for="inTermPassport" class="font-semibold text-slate-700 block mb-0.5">Passport/Visa/Health:</label>
                             <textarea id="inTermPassport" rows="2" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">Please make sure to carry a valid passport and visa for your trip, as well as any relevant documents as per your location.</textarea>
                         </div>
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">Reconfirmation of flights:</label>
+                            <label for="inTermReconfirm" class="font-semibold text-slate-700 block mb-0.5">Reconfirmation of flights:</label>
                             <textarea id="inTermReconfirm" rows="2" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">Please reach out to us for reconfirmation of your flight at least 72 hours in advance. If you do not show up in case of flight changes, your reservation may be canceled or rescheduled and you will be charged.</textarea>
                         </div>
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">Insurance:</label>
+                            <label for="inTermInsurance" class="font-semibold text-slate-700 block mb-0.5">Insurance:</label>
                             <textarea id="inTermInsurance" rows="3" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">We strongly recommend to avail travel insurance. Please check the country's rules before your tripWe strongly recommend to avail travel insurance. Please check the country's rules before your trip.</textarea>
                         </div>
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">Rescheduling:</label>
+                            <label for="inTermReschedule" class="font-semibold text-slate-700 block mb-0.5">Rescheduling:</label>
                             <textarea id="inTermReschedule" rows="2" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Rescheduling amount = Date change fee + the difference of fare if any)</textarea>
                         </div>
                         <div>
-                            <label class="font-semibold text-slate-700 block mb-0.5">Cancellation (Page 2):</label>
+                            <label for="inTermCancel" class="font-semibold text-slate-700 block mb-0.5">Cancellation (Page 2):</label>
                             <textarea id="inTermCancel" rows="2" class="w-full px-2 py-1 border border-slate-300 rounded bg-white outline-none">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Refund amount = Paid amount - Refundable Amount)</textarea>
                         </div>
                     </div>
@@ -477,240 +501,242 @@
         </aside>
 
         <!-- RIGHT AREA: Live 2-Page A4 Ticket Preview -->
-        <main class="preview-area preview-container print-wrapper flex-1 bg-[#e5e7eb] p-4 sm:p-8 overflow-x-auto">
+        <main class="preview-area flex-1 bg-[#e5e7eb] p-4 sm:p-8 overflow-x-auto">
             <div id="ticketPrintRoot">
 
-            <!-- ================= PAGE 1 ================= -->
-            <div class="a4-page page-1 flex flex-col gap-3.5">
-                <span class="page-badge no-print">Page 1 of 2</span>
+                <!-- ================= PAGE 1 ================= -->
+                <div class="a4-page page-1 flex flex-col gap-3.5">
+                    <span class="page-badge no-print">Page 1 of 2</span>
 
-                <!-- 1. Header Card -->
-                <div class="ticket-card header-card-accent px-5 py-4 flex items-center justify-between gap-4 avoid-break">
-                    <div>
-                        <div class="flex items-center gap-2.5">
-                            <!-- Updated mynztrip.com Hummingbird Logo (Screenshot 2026-12-31 154107.png) -->
-                            <svg class="w-11 h-11 flex-shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="mynztrip.com logo">
-                                <path d="M18.5 14C10.5 16.5 6.5 23 6.5 31v26c0 7 3.2 13 8.8 16.6l4.2-4.2C14.8 66.5 12.2 62 12.2 57V31c0-5.4 2.5-9.8 7.2-11.8l-.9-5.2z" fill="#0e00b8"/>
-                                <path d="M62.5 13h7.5c10 0 17.5 6.8 18.8 16.5l-5.6 1C82.1 23.2 76.8 18.5 70 18.5h-5.8l-1.7-5.5z" fill="#0e00b8"/>
-                                <path d="M89 41.5V58c0 12.2-9.2 21-22 21H36l6-5.5h25c9.6 0 16.5-6.6 16.5-15.5V43l5.5-1.5z" fill="#0e00b8"/>
-                                <path d="M27.5 6.5C34.5 16.5 43 26.5 51 34.2c-.8-7.6.6-15.5 5.4-21.6 3 6.4 4.8 14.5 5.6 22.8 4.4-3.8 10.2-5 14.8-1.4 3.4 2.6 4.4 5.8 4.4 5.8 5.2-1.4 10.6-2.2 16-2.2l-.4 2.8c-5.4.6-10.8 2-15.8 4.2-3.2 1.4-5.4 4-7.2 7.2-4.8 8.4-10.2 15.6-18.8 17.6-5.6 1.3-11.8 4.6-19.2 10.4v-4.2L15.8 86.2l-2.6-3.2 16.8-14.5c7-6.2 12.2-13 15.6-20.5-10.5-4.2-17.8-13.2-19.4-25.2-.7-5.6-.3-11.4 1.3-16.3z" fill="#0e00b8"/>
-                            </svg>
-                            <span id="outBrand" class="text-[26px] font-bold tracking-tight text-royal leading-none">mynztrip.com</span>
+                    <!-- 1. Header Card -->
+                    <div class="ticket-card header-card-accent px-5 py-4 flex items-center justify-between gap-4 avoid-break">
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <div id="outCompanyLogoWrap" class="w-11 h-11 flex-shrink-0 flex items-center justify-center"></div>
+                                <span id="outBrand" class="print-royal text-[26px] font-bold tracking-tight text-[#0018c2] leading-none">mynztrip.com</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-1.5 text-gray-500">
+                                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                                <span id="outEmail" class="text-[13px]">support@mynztrip.com</span>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1.5 mt-1.5 text-gray-500">
-                            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                            <span id="outEmail" class="text-[13px]">support@mynztrip.com</span>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-[24px] font-bold text-royal tracking-wide leading-tight uppercase">E-BOOKING</div>
-                        <div class="text-[11px] font-semibold text-gray-600 mt-1 uppercase tracking-wider">
-                            STATUS: <span id="outStatus">BOOKED</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Passengers Information Card -->
-                <div class="ticket-card px-5 py-4 avoid-break">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
-                        <div class="flex items-center gap-2 text-royal">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                            <h2 class="text-[15px] font-semibold">Passengers Information</h2>
-                        </div>
-                        <div class="text-[12px]">
-                            <span class="font-bold text-gray-900">DATE OF ISSUE:</span>
-                            <span id="outIssueDate" class="text-gray-600 ml-1">31 Dec 2026 2:34 PM</span>
+                        <div class="text-right">
+                            <div class="print-royal text-[24px] font-bold text-[#0018c2] tracking-wide leading-tight uppercase">E-BOOKING</div>
+                            <div class="text-[11px] font-semibold text-gray-600 mt-1 uppercase tracking-wider">
+                                STATUS: <span id="outStatus">BOOKED</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="mt-2.5 bg-[#f8f9fa] rounded-md px-3.5 py-2.5">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                                    <th class="pb-1.5 w-[48%]">FULL NAME</th>
-                                    <th class="pb-1.5 w-[32%]">PASSPORT NUMBER</th>
-                                    <th class="pb-1.5 text-right w-[20%]">TICKET NUMBER</th>
-                                </tr>
-                            </thead>
-                            <tbody id="outPassengersBody" class="text-[13px] font-bold text-gray-900"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 3. Flight Details (One Way) Card -->
-                <div class="ticket-card px-5 py-4 avoid-break">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200">
-                        <div class="flex items-center gap-2 text-royal">
-                            <!-- Updated Airplane Logo (Screenshot 2026-12-31 153858.png) -->
-                            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flight Details icon">
-                                <path d="M18 22L28 14L33 15L22 24Z" fill="#f5b400"/>
-                                <path d="M35 32L42 27L44 31L37 35Z" fill="#f5b400"/>
-                                <path d="M10 38L18 33L21 36L13 40Z" fill="#f5b400"/>
-                                <path d="M14 14L20 15M24 16L34 18L49 7C52 5 56 6 58 9C60 12 59 16 56 18L44 27L49 41L43 45L34 34L20 44C17 46 13 46 10 44L6 41L10 37L17 37L27 29L9 20L14 14Z" stroke="#0018c2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <h2 class="text-[15px] font-semibold">Flight Details (<span id="outTripType">One Way</span>)</h2>
+                    <!-- 2. Passengers Information Card -->
+                    <div class="ticket-card px-5 py-4 avoid-break">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
+                            <div class="flex items-center gap-2 text-[#0018c2]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <h2 class="print-royal text-[15px] font-semibold">Passengers Information</h2>
+                            </div>
+                            <div class="text-[12px]">
+                                <span class="font-bold text-gray-900">DATE OF ISSUE:</span>
+                                <span id="outIssueDate" class="text-gray-600 ml-1">31 Dec 2026 2:34 PM</span>
+                            </div>
                         </div>
-                        <div class="text-[12px]">
-                            <span class="font-bold text-gray-900">BOOKING REF:</span>
-                            <span id="outBookingRef" class="text-gray-600 ml-1 uppercase">QXCQTE</span>
+
+                        <div class="mt-2.5 bg-[#f8f9fa] rounded-md px-3.5 py-2.5">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+                                        <th class="pb-1.5 w-[48%]">FULL NAME</th>
+                                        <th class="pb-1.5 w-[32%]">PASSPORT NUMBER</th>
+                                        <th class="pb-1.5 text-right w-[20%]">TICKET NUMBER</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="outPassengersBody" class="text-[13px] font-bold text-gray-900"></tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <div class="mt-3 overflow-x-auto">
-                        <table class="flight-table min-w-[560px]">
-                            <thead>
-                                <tr>
-                                    <th class="w-[18%]">FLIGHT</th>
-                                    <th class="w-[13%]">AIRLINE PNR</th>
-                                    <th class="w-[31%] normal-case-header">Departure</th>
-                                    <th class="w-[10%] text-center">DURATION</th>
-                                    <th class="w-[28%] normal-case-header">Arrival</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <!-- FLIGHT -->
-                                    <td>
-                                        <div class="flex items-center gap-2">
-                                            <div id="outAirlineLogoWrap" class="w-11 h-11 flex-shrink-0 flex items-center justify-center"></div>
-                                            <div class="leading-tight">
-                                                <div id="outAirline" class="font-bold text-gray-900 text-[12px]">Batik Air</div>
-                                                <div id="outFlightNo" class="text-[11px] text-gray-600 mt-0.5">OD-161</div>
-                                                <div id="outCabin" class="text-[10.5px] text-gray-500 mt-0.5">Economy</div>
+                    <!-- 3. Flight Details (One Way) Card -->
+                    <div class="ticket-card px-5 py-4 avoid-break">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200">
+                            <div class="flex items-center gap-2 text-[#0018c2]">
+                                <!-- Royal blue (#0018c2) takeoff airplane SVG with yellow/gold (#f5b400) accents -->
+                                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flight Details icon">
+                                    <path d="M18 22L28 14L33 15L22 24Z" fill="#f5b400"/>
+                                    <path d="M35 32L42 27L44 31L37 35Z" fill="#f5b400"/>
+                                    <path d="M10 38L18 33L21 36L13 40Z" fill="#f5b400"/>
+                                    <path d="M14 14L20 15M24 16L34 18L49 7C52 5 56 6 58 9C60 12 59 16 56 18L44 27L49 41L43 45L34 34L20 44C17 46 13 46 10 44L6 41L10 37L17 37L27 29L9 20L14 14Z" stroke="#0018c2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <h2 class="print-royal text-[15px] font-semibold">Flight Details (<span id="outTripType">One Way</span>)</h2>
+                            </div>
+                            <div class="text-[12px]">
+                                <span class="font-bold text-gray-900">BOOKING REF:</span>
+                                <span id="outBookingRef" class="text-gray-600 ml-1 uppercase">QXCQTE</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="flight-table min-w-[560px]">
+                                <thead>
+                                    <tr>
+                                        <th class="w-[18%]">FLIGHT</th>
+                                        <th class="w-[13%]">AIRLINE PNR</th>
+                                        <th class="w-[31%] normal-case-header">Departure</th>
+                                        <th class="w-[10%] text-center">DURATION</th>
+                                        <th class="w-[28%] normal-case-header">Arrival</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <!-- FLIGHT -->
+                                        <td>
+                                            <div class="flex items-center gap-2">
+                                                <div id="outAirlineLogoWrap" class="w-11 h-11 flex-shrink-0 flex items-center justify-center"></div>
+                                                <div class="leading-tight">
+                                                    <div id="outAirline" class="font-bold text-gray-900 text-[12px]">Batik Air</div>
+                                                    <div id="outFlightNo" class="text-[11px] text-gray-600 mt-0.5">OD-161</div>
+                                                    <div id="outCabin" class="text-[10.5px] text-gray-500 mt-0.5">Economy</div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <!-- AIRLINE PNR -->
-                                    <td>
-                                        <span id="outPnr" class="text-gray-700 font-medium text-[12px] uppercase">QXCQTE</span>
-                                    </td>
-                                    <!-- Departure -->
-                                    <td class="text-[11.5px] text-gray-700 space-y-0.5">
-                                        <div id="outDepAirport">Hazrat Shahjalal International Airport (DAC)</div>
-                                        <div id="outDepTime">1:10 AM</div>
-                                        <div id="outDepDate">Sat 09 Jan, 2027</div>
-                                        <div id="outDepTerminal">Terminal: 1</div>
-                                    </td>
-                                    <!-- DURATION -->
-                                    <td class="align-middle text-center">
-                                        <div class="flex flex-col items-center justify-center gap-1">
-                                            <!-- Updated Airplane Logo (Screenshot 2026-12-31 153858.png) -->
-                                            <svg class="w-6 h-5" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Duration airplane icon">
-                                                <path d="M18 22L28 14L33 15L22 24Z" fill="#f5b400"/>
-                                                <path d="M35 32L42 27L44 31L37 35Z" fill="#f5b400"/>
-                                                <path d="M10 38L18 33L21 36L13 40Z" fill="#f5b400"/>
-                                                <path d="M14 14L20 15M24 16L34 18L49 7C52 5 56 6 58 9C60 12 59 16 56 18L44 27L49 41L43 45L34 34L20 44C17 46 13 46 10 44L6 41L10 37L17 37L27 29L9 20L14 14Z" stroke="#0018c2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                            <span id="outDuration" class="text-[11px] text-gray-600">3h 50m</span>
-                                        </div>
-                                    </td>
-                                    <!-- Arrival -->
-                                    <td class="text-[11.5px] text-gray-700 space-y-0.5">
-                                        <div id="outArrAirport">Kuala Lumpur International Airport (KUL)</div>
-                                        <div id="outArrTime">7:00 AM</div>
-                                        <div id="outArrDate">Sat 09 Jan, 2027</div>
-                                        <div id="outArrTerminal">Terminal: 1</div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <!-- AIRLINE PNR -->
+                                        <td>
+                                            <span id="outPnr" class="text-gray-700 font-medium text-[12px] uppercase">QXCQTE</span>
+                                        </td>
+                                        <!-- Departure -->
+                                        <td class="text-[11.5px] text-gray-700 space-y-0.5">
+                                            <div id="outDepAirport">Hazrat Shahjalal International Airport (DAC)</div>
+                                            <div id="outDepTime">1:10 AM</div>
+                                            <div id="outDepDate">Sat 09 Jan, 2027</div>
+                                            <div id="outDepTerminal">Terminal: 1</div>
+                                        </td>
+                                        <!-- DURATION -->
+                                        <td class="align-middle text-center">
+                                            <div class="flex flex-col items-center justify-center gap-1">
+                                                <svg class="w-6 h-5" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Duration airplane icon">
+                                                    <path d="M18 22L28 14L33 15L22 24Z" fill="#f5b400"/>
+                                                    <path d="M35 32L42 27L44 31L37 35Z" fill="#f5b400"/>
+                                                    <path d="M10 38L18 33L21 36L13 40Z" fill="#f5b400"/>
+                                                    <path d="M14 14L20 15M24 16L34 18L49 7C52 5 56 6 58 9C60 12 59 16 56 18L44 27L49 41L43 45L34 34L20 44C17 46 13 46 10 44L6 41L10 37L17 37L27 29L9 20L14 14Z" stroke="#0018c2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                <span id="outDuration" class="text-[11px] text-gray-600">3h 50m</span>
+                                            </div>
+                                        </td>
+                                        <!-- Arrival -->
+                                        <td class="text-[11.5px] text-gray-700 space-y-0.5">
+                                            <div id="outArrAirport">Kuala Lumpur International Airport (KUL)</div>
+                                            <div id="outArrTime">7:00 AM</div>
+                                            <div id="outArrDate">Sat 09 Jan, 2027</div>
+                                            <div id="outArrTerminal">Terminal: 1</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
+
+                    <!-- 4. Baggage Allowance Card -->
+                    <div class="ticket-card px-5 py-4 avoid-break">
+                        <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
+                            <!-- Dark gray (#555555) vertical rolling suitcase outline SVG -->
+                            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Baggage Allowance icon">
+                                <path d="M9.5 6V4a1 1 0 011-1h3a1 1 0 011 1v2"/>
+                                <rect x="6" y="6" width="12" height="14" rx="2.5"/>
+                                <line x1="9.5" y1="9.25" x2="9.5" y2="16.75"/>
+                                <line x1="12" y1="9.25" x2="12" y2="16.75"/>
+                                <line x1="14.5" y1="9.25" x2="14.5" y2="16.75"/>
+                                <circle cx="8.5" cy="21" r="0.9" fill="#555555" stroke="none"/>
+                                <circle cx="15.5" cy="21" r="0.9" fill="#555555" stroke="none"/>
+                            </svg>
+                            <h2 class="text-[14.5px] font-medium text-gray-800">Baggage Allowance</h2>
+                        </div>
+
+                        <div class="mt-3.5 border border-gray-200 rounded-md p-3.5 w-full max-w-[360px] bg-white">
+                            <div id="outRoute" class="print-royal text-[12.5px] font-bold text-[#0018c2] mb-1">DAC → KUL</div>
+                            <div class="text-[12px] text-gray-800 leading-snug">
+                                <span class="font-bold">Adult Check-in:</span> <span id="outCheckIn">35 KG</span>
+                            </div>
+                            <div class="text-[12px] text-gray-800 leading-snug mt-0.5">
+                                <span class="font-bold">Adult In Hand:</span> <span id="outInHand">7 KG</span>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-[10.5px] text-[#d97706] leading-relaxed">
+                            <strong class="font-bold">Note:</strong> <span id="outBagNote">Cabin: One 7 KG hand bag (max 115 cm L+W+H) allowed per customer. For contactless travel, place it under the front seat.</span>
+                        </p>
+                    </div>
+
+                    <!-- 5. Terms & Conditions Card (Page 1 part) -->
+                    <div class="ticket-card terms-page1-card flex-1 px-5 py-4 avoid-break">
+                        <h2 class="text-[15.5px] font-semibold text-gray-800 pb-2.5 border-b border-gray-100 mb-3">
+                            Terms &amp; Conditions
+                        </h2>
+
+                        <div class="terms-list text-[11px] leading-[1.55] text-gray-600">
+                            <div>
+                                <strong class="text-gray-900 font-bold block mb-0.5">E-Booking Notice:</strong>
+                                <span id="outTermNotice">The terms of carriage, which are thus incorporated by reference, apply to transport and other services rendered by the carrier. You can get these terms from the issuing airline.</span>
+                            </div>
+                            <div>
+                                <strong class="text-gray-900 font-bold block mb-0.5">Passport/Visa/Health:</strong>
+                                <span id="outTermPassport">Please make sure to carry a valid passport and visa for your trip, as well as any relevant documents as per your location.</span>
+                            </div>
+                            <div>
+                                <strong class="text-gray-900 font-bold block mb-0.5">Reconfirmation of flights:</strong>
+                                <span id="outTermReconfirm">Please reach out to us for reconfirmation of your flight at least 72 hours in advance. If you do not show up in case of flight changes, your reservation may be canceled or rescheduled and you will be charged.</span>
+                            </div>
+                            <div>
+                                <strong class="text-gray-900 font-bold block mb-0.5">Insurance:</strong>
+                                <span id="outTermInsurance">We strongly recommend to avail travel insurance. Please check the country's rules before your tripWe strongly recommend to avail travel insurance. Please check the country's rules before your trip.</span>
+                            </div>
+                            <div>
+                                <strong class="text-gray-900 font-bold block mb-0.5">Rescheduling:</strong>
+                                <span id="outTermReschedule">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Rescheduling amount = Date change fee + the difference of fare if any)</span>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
-                <!-- 4. Baggage Allowance Card -->
-                <div class="ticket-card px-5 py-4 avoid-break">
-                    <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
-                        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Baggage Allowance icon">
-                            <path d="M9.5 6V4a1 1 0 011-1h3a1 1 0 011 1v2"/>
-                            <rect x="6" y="6" width="12" height="14" rx="2.5"/>
-                            <line x1="9.5" y1="9.25" x2="9.5" y2="16.75"/>
-                            <line x1="12" y1="9.25" x2="12" y2="16.75"/>
-                            <line x1="14.5" y1="9.25" x2="14.5" y2="16.75"/>
-                            <circle cx="8.5" cy="21" r="0.9" fill="#555555" stroke="none"/>
-                            <circle cx="15.5" cy="21" r="0.9" fill="#555555" stroke="none"/>
-                        </svg>
-                        <h2 class="text-[14.5px] font-medium text-gray-800">Baggage Allowance</h2>
-                    </div>
+                <!-- ================= PAGE 2 ================= -->
+                <div class="a4-page page-2">
+                    <span class="page-badge no-print">Page 2 of 2</span>
 
-                    <div class="mt-3.5 border border-gray-200 rounded-md p-3.5 w-full max-w-[360px] bg-white">
-                        <div id="outRoute" class="text-[12.5px] font-bold text-royal mb-1">DAC → KUL</div>
-                        <div class="text-[12px] text-gray-800 leading-snug">
-                            <span class="font-bold">Adult Check-in:</span> <span id="outCheckIn">35 KG</span>
+                    <!-- Continuation Card -->
+                    <div class="ticket-card px-5 py-5 avoid-break">
+                        <div class="text-[11px] leading-[1.55] text-gray-600">
+                            <strong class="text-gray-900 font-bold block mb-0.5">Cancellation:</strong>
+                            <span id="outTermCancel">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Refund amount = Paid amount - Refundable Amount)</span>
                         </div>
-                        <div class="text-[12px] text-gray-800 leading-snug mt-0.5">
-                            <span class="font-bold">Adult In Hand:</span> <span id="outInHand">7 KG</span>
-                        </div>
-                    </div>
 
-                    <p class="mt-3 text-[10.5px] text-[#d97706] leading-relaxed">
-                        <strong class="font-bold">Note:</strong> <span id="outBagNote">Cabin: One 7 KG hand bag (max 115 cm L+W+H) allowed per customer. For contactless travel, place it under the front seat.</span>
-                    </p>
-                </div>
+                        <!-- Horizontal Divider -->
+                        <hr class="my-5 border-gray-200">
 
-                <!-- 5. Terms & Conditions Card (Page 1 part) -->
-                <div class="ticket-card terms-page1-card flex-1 px-5 py-4 avoid-break">
-                    <h2 class="text-[15.5px] font-semibold text-gray-800 pb-2.5 border-b border-gray-100 mb-3">
-                        Terms &amp; Conditions
-                    </h2>
-
-                    <div class="terms-list text-[11px] leading-[1.55] text-gray-600">
-                        <div>
-                            <strong class="text-gray-900 font-bold block mb-0.5">E-Booking Notice:</strong>
-                            <span id="outTermNotice">The terms of carriage, which are thus incorporated by reference, apply to transport and other services rendered by the carrier. You can get these terms from the issuing airline.</span>
-                        </div>
-                        <div>
-                            <strong class="text-gray-900 font-bold block mb-0.5">Passport/Visa/Health:</strong>
-                            <span id="outTermPassport">Please make sure to carry a valid passport and visa for your trip, as well as any relevant documents as per your location.</span>
-                        </div>
-                        <div>
-                            <strong class="text-gray-900 font-bold block mb-0.5">Reconfirmation of flights:</strong>
-                            <span id="outTermReconfirm">Please reach out to us for reconfirmation of your flight at least 72 hours in advance. If you do not show up in case of flight changes, your reservation may be canceled or rescheduled and you will be charged.</span>
-                        </div>
-                        <div>
-                            <strong class="text-gray-900 font-bold block mb-0.5">Insurance:</strong>
-                            <span id="outTermInsurance">We strongly recommend to avail travel insurance. Please check the country's rules before your tripWe strongly recommend to avail travel insurance. Please check the country's rules before your trip.</span>
-                        </div>
-                        <div>
-                            <strong class="text-gray-900 font-bold block mb-0.5">Rescheduling:</strong>
-                            <span id="outTermReschedule">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Rescheduling amount = Date change fee + the difference of fare if any)</span>
+                        <!-- Footer Row -->
+                        <div class="flex flex-col sm:flex-row justify-between items-center text-[10.5px] text-gray-400 gap-1">
+                            <span id="outCopyright">&copy; 2026 mynztrip.com - All rights reserved</span>
+                            <span>Document ID: <span id="outDocId" class="font-mono text-gray-500">NZ7281748101087799</span></span>
                         </div>
                     </div>
                 </div>
-
-            </div>
-
-            <!-- ================= PAGE 2 ================= -->
-            <div class="a4-page page-2">
-                <span class="page-badge no-print">Page 2 of 2</span>
-
-                <!-- Continuation Card -->
-                <div class="ticket-card px-5 py-5 avoid-break">
-                    <div class="text-[11px] leading-[1.55] text-gray-600">
-                        <strong class="text-gray-900 font-bold block mb-0.5">Cancellation:</strong>
-                        <span id="outTermCancel">Applicable charges will be as per the Airline policy including the convenience fee. i.e. (Refund amount = Paid amount - Refundable Amount)</span>
-                    </div>
-
-                    <!-- Horizontal Divider -->
-                    <hr class="my-5 border-gray-200">
-
-                    <!-- Footer Row -->
-                    <div class="flex flex-col sm:flex-row justify-between items-center text-[10.5px] text-gray-400 gap-1">
-                        <span id="outCopyright">&copy; 2026 mynztrip.com - All rights reserved</span>
-                        <span>Document ID: <span id="outDocId" class="font-mono text-gray-500">NZ7281748101087799</span></span>
-                    </div>
-                </div>
-            </div>
 
             </div>
         </main>
     </div>
 
-    <!-- JavaScript Logic -->
+    <!-- JavaScript Logic (All Functions Cleanly Defined & Wired) -->
     <script>
+        const DEFAULT_COMPANY_LOGO_SVG = `
+            <svg class="w-11 h-11 flex-shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="mynztrip.com logo">
+                <path d="M18.5 14C10.5 16.5 6.5 23 6.5 31v26c0 7 3.2 13 8.8 16.6l4.2-4.2C14.8 66.5 12.2 62 12.2 57V31c0-5.4 2.5-9.8 7.2-11.8l-.9-5.2z" fill="#0e00b8"/>
+                <path d="M62.5 13h7.5c10 0 17.5 6.8 18.8 16.5l-5.6 1C82.1 23.2 76.8 18.5 70 18.5h-5.8l-1.7-5.5z" fill="#0e00b8"/>
+                <path d="M89 41.5V58c0 12.2-9.2 21-22 21H36l6-5.5h25c9.6 0 16.5-6.6 16.5-15.5V43l5.5-1.5z" fill="#0e00b8"/>
+                <path d="M27.5 6.5C34.5 16.5 43 26.5 51 34.2c-.8-7.6.6-15.5 5.4-21.6 3 6.4 4.8 14.5 5.6 22.8 4.4-3.8 10.2-5 14.8-1.4 3.4 2.6 4.4 5.8 4.4 5.8 5.2-1.4 10.6-2.2 16-2.2l-.4 2.8c-5.4.6-10.8 2-15.8 4.2-3.2 1.4-5.4 4-7.2 7.2-4.8 8.4-10.2 15.6-18.8 17.6-5.6 1.3-11.8 4.6-19.2 10.4v-4.2L15.8 86.2l-2.6-3.2 16.8-14.5c7-6.2 12.2-13 15.6-20.5-10.5-4.2-17.8-13.2-19.4-25.2-.7-5.6-.3-11.4 1.3-16.3z" fill="#0e00b8"/>
+            </svg>`;
+
         const BATIK_FALLBACK_SVG = `
             <svg class="w-11 h-11" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Batik Air logo">
                 <path d="M114 43c-3 1-4 4-6 6-5-3-12-6-18-7-4 0-5 3-8 4-7-1-13 0-17 3-2 2-2 6-1 9-4 1-10 1-14 3-2 2 0 7 3 10-3 1-5 2-5 5 1 11 6 24 14 34 3 4 7 7 11 9 10-7 22-10 34-9 20 2 36 17 39 36 2 14-3 28-13 38 15-3 27-13 32-27 3-8 4-15 9-20 2-2 1-5-1-6-2-2-4-3-4-5 2-2 4-4 3-6-2-3-6-6-9-10-3-4-3-7-2-10 2-1 6 0 9-1 3-2 3-6 3-8-2-1-4 1-7 0-4-1-6-6-5-10 1-4 5-8 9-9 3 0 6 2 7 5 2-2 4-5 4-9 0-3-2-6-4-7-3-1-7-2-10-3-2-3-3-6-5-9-5-4-14-8-20-12-3-2-6-4-9-4z" transform="translate(22, -4)" fill="#eb2200"/>
@@ -737,7 +763,9 @@
             emirates: `<div class="w-9 h-9 rounded-full bg-[#d71921] flex items-center justify-center text-white font-bold text-[10px]">EK</div>`
         };
 
-        let customLogoDataUrl = '';
+        let customCompanyLogoDataUrl = '';
+        let customAirlineLogoDataUrl = '';
+
         let passengers = [
             {
                 name: 'MR MOFAZZAL HOSSAIN (ADULT)',
@@ -773,36 +801,124 @@
             update();
         }
 
+        function renderCompanyLogo() {
+            const wrap = document.getElementById('outCompanyLogoWrap');
+            if (!wrap) return;
+            if (customCompanyLogoDataUrl) {
+                wrap.innerHTML = `<img src="${customCompanyLogoDataUrl}" alt="Company Logo" style="width: 44px; height: 44px; object-fit: contain;" />`;
+            } else {
+                wrap.innerHTML = DEFAULT_COMPANY_LOGO_SVG;
+            }
+        }
+
+        function handleCompanyLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                customCompanyLogoDataUrl = ev.target.result;
+                const statusEl = document.getElementById('companyLogoUploadStatus');
+                const thumbEl = document.getElementById('companyLogoThumbPreview');
+                const resetBtn = document.getElementById('resetCompanyLogoBtn');
+                if (statusEl) {
+                    statusEl.textContent = `Uploaded: ${file.name}`;
+                    statusEl.className = 'text-[10px] text-emerald-700 font-semibold truncate';
+                }
+                if (thumbEl) {
+                    thumbEl.src = customCompanyLogoDataUrl;
+                    thumbEl.classList.remove('hidden');
+                }
+                if (resetBtn) resetBtn.classList.remove('hidden');
+                renderCompanyLogo();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetCompanyLogo() {
+            customCompanyLogoDataUrl = '';
+            const input = document.getElementById('inCompanyLogo');
+            if (input) input.value = '';
+            const statusEl = document.getElementById('companyLogoUploadStatus');
+            const thumbEl = document.getElementById('companyLogoThumbPreview');
+            const resetBtn = document.getElementById('resetCompanyLogoBtn');
+            if (statusEl) {
+                statusEl.textContent = 'Default: mynztrip.com SVG';
+                statusEl.className = 'text-[10px] text-slate-500 truncate';
+            }
+            if (thumbEl) {
+                thumbEl.src = '';
+                thumbEl.classList.add('hidden');
+            }
+            if (resetBtn) resetBtn.classList.add('hidden');
+            renderCompanyLogo();
+        }
+
         function renderAirlineLogo() {
             const preset = document.getElementById('inLogoPreset').value;
             const wrap = document.getElementById('outAirlineLogoWrap');
-            if (preset === 'custom' && customLogoDataUrl) {
-                wrap.innerHTML = `<img src="${customLogoDataUrl}" alt="Airline Logo" style="width: 44px; height: 44px; object-fit: contain;" />`;
+            if (!wrap) return;
+            if (preset === 'custom' && customAirlineLogoDataUrl) {
+                wrap.innerHTML = `<img src="${customAirlineLogoDataUrl}" alt="Airline Logo" style="width: 44px; height: 44px; object-fit: contain;" />`;
             } else {
                 wrap.innerHTML = AIRLINE_LOGOS[preset] || AIRLINE_LOGOS.batik;
             }
         }
 
-        function generateRandomDocId() {
-            let digits = '';
-            for (let i = 0; i < 16; i++) {
-                digits += Math.floor(Math.random() * 10);
+        function handleAirlineLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                customAirlineLogoDataUrl = ev.target.result;
+                document.getElementById('inLogoPreset').value = 'custom';
+                const statusEl = document.getElementById('logoUploadStatus');
+                const thumbEl = document.getElementById('logoThumbPreview');
+                const resetBtn = document.getElementById('resetLogoBtn');
+                if (statusEl) {
+                    statusEl.textContent = `Embedded: ${file.name}`;
+                    statusEl.className = 'text-[10px] text-emerald-700 font-semibold truncate';
+                }
+                if (thumbEl) {
+                    thumbEl.src = customAirlineLogoDataUrl;
+                    thumbEl.classList.remove('hidden');
+                }
+                if (resetBtn) resetBtn.classList.remove('hidden');
+                renderAirlineLogo();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetAirlineLogo() {
+            customAirlineLogoDataUrl = '';
+            const input = document.getElementById('inAirlineLogo');
+            if (input) input.value = '';
+            document.getElementById('inLogoPreset').value = 'batik';
+            const statusEl = document.getElementById('logoUploadStatus');
+            const thumbEl = document.getElementById('logoThumbPreview');
+            const resetBtn = document.getElementById('resetLogoBtn');
+            if (statusEl) {
+                statusEl.innerHTML = 'Default: <code class="bg-slate-200 px-1 rounded">OD.png</code>';
+                statusEl.className = 'text-[10px] text-slate-500 truncate';
             }
-            const id = 'NZ' + digits;
-            document.getElementById('inDocId').value = id;
-            document.getElementById('outDocId').textContent = id;
+            if (thumbEl) {
+                thumbEl.src = '';
+                thumbEl.classList.add('hidden');
+            }
+            if (resetBtn) resetBtn.classList.add('hidden');
+            renderAirlineLogo();
         }
 
         function renderPassengersPreview() {
             const tbody = document.getElementById('outPassengersBody');
+            if (!tbody) return;
             tbody.innerHTML = '';
             passengers.forEach((p, idx) => {
                 const tr = document.createElement('tr');
                 if (idx > 0) tr.className = 'border-t border-gray-200';
                 tr.innerHTML = `
-                    <td class="py-1 uppercase">${escapeHtml(p.name) || '—'}</td>
-                    <td class="py-1 uppercase">${escapeHtml(p.passport) || '—'}</td>
-                    <td class="py-1 text-right">${escapeHtml(p.ticket) || 'N/A'}</td>
+                    <td class="py-1 uppercase font-bold" style="font-weight: 700;">${escapeHtml(p.name) || '—'}</td>
+                    <td class="py-1 uppercase font-bold" style="font-weight: 700;">${escapeHtml(p.passport) || '—'}</td>
+                    <td class="py-1 text-right font-bold" style="font-weight: 700;">${escapeHtml(p.ticket) || 'N/A'}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -810,6 +926,7 @@
 
         function renderPassengersEditor() {
             const list = document.getElementById('passengersEditorList');
+            if (!list) return;
             list.innerHTML = '';
             passengers.forEach((p, idx) => {
                 const card = document.createElement('div');
@@ -837,7 +954,11 @@
         }
 
         function addPassenger() {
-            passengers.push({ name: 'NEW PASSENGER (ADULT)', passport: 'A00000000', ticket: 'N/A' });
+            passengers.push({
+                name: 'NEW PASSENGER (ADULT)',
+                passport: 'A00000000',
+                ticket: 'N/A'
+            });
             renderPassengersEditor();
         }
 
@@ -852,11 +973,21 @@
             renderPassengersPreview();
         }
 
+        function generateRandomDocId() {
+            let digits = '';
+            for (let i = 0; i < 16; i++) {
+                digits += Math.floor(Math.random() * 10);
+            }
+            const id = 'NZ' + digits;
+            document.getElementById('inDocId').value = id;
+            document.getElementById('outDocId').textContent = id;
+        }
+
         function triggerPrint() {
             prepareForPrint();
             setTimeout(() => {
                 window.print();
-            }, 50);
+            }, 60);
         }
 
         function prepareForPrint() {
@@ -880,10 +1011,21 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             renderPassengersEditor();
+            renderCompanyLogo();
             renderAirlineLogo();
 
-            // Meta
-            bindField('inBrand', 'outBrand');
+            // Brand & Booking Meta
+            bindField('inBrand', 'outBrand', (v) => {
+                const syncCheck = document.getElementById('syncCopyrightCheck');
+                if (syncCheck && syncCheck.checked) {
+                    const copyText = `© 2026 ${v || 'mynztrip.com'} - All rights reserved`;
+                    const inCopy = document.getElementById('inCopyright');
+                    const outCopy = document.getElementById('outCopyright');
+                    if (inCopy) inCopy.value = copyText;
+                    if (outCopy) outCopy.textContent = copyText;
+                }
+                return v;
+            });
             bindField('inEmail', 'outEmail');
             bindField('inStatus', 'outStatus', v => v.toUpperCase());
             bindField('inIssueDate', 'outIssueDate');
@@ -897,7 +1039,7 @@
             bindField('inDocId', 'outDocId');
             bindField('inCopyright', 'outCopyright');
 
-            // Flight
+            // Flight Details
             bindField('inTripType', 'outTripType');
             bindField('inAirline', 'outAirline');
             bindField('inFlightNo', 'outFlightNo');
@@ -912,13 +1054,13 @@
             bindField('inArrDate', 'outArrDate');
             bindField('inArrTerminal', 'outArrTerminal');
 
-            // Baggage
+            // Baggage Allowance
             bindField('inRoute', 'outRoute');
             bindField('inCheckIn', 'outCheckIn');
             bindField('inInHand', 'outInHand');
             bindField('inBagNote', 'outBagNote');
 
-            // Terms
+            // Terms & Conditions
             bindField('inTermNotice', 'outTermNotice');
             bindField('inTermPassport', 'outTermPassport');
             bindField('inTermReconfirm', 'outTermReconfirm');
@@ -926,55 +1068,28 @@
             bindField('inTermReschedule', 'outTermReschedule');
             bindField('inTermCancel', 'outTermCancel');
 
-            // Airline logo preset & custom upload
+            // Company Logo Upload & Reset
+            document.getElementById('inCompanyLogo').addEventListener('change', handleCompanyLogoUpload);
+            document.getElementById('resetCompanyLogoBtn').addEventListener('click', resetCompanyLogo);
+            document.getElementById('syncCopyrightCheck').addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    const brandVal = document.getElementById('inBrand').value || 'mynztrip.com';
+                    const copyText = `© 2026 ${brandVal} - All rights reserved`;
+                    document.getElementById('inCopyright').value = copyText;
+                    document.getElementById('outCopyright').textContent = copyText;
+                }
+            });
+
+            // Airline Logo Preset, Upload & Reset
             document.getElementById('inLogoPreset').addEventListener('change', renderAirlineLogo);
-            document.getElementById('inAirlineLogo').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    customLogoDataUrl = ev.target.result;
-                    document.getElementById('inLogoPreset').value = 'custom';
-                    const statusEl = document.getElementById('logoUploadStatus');
-                    const thumbEl = document.getElementById('logoThumbPreview');
-                    const resetBtn = document.getElementById('resetLogoBtn');
-                    if (statusEl) {
-                        statusEl.textContent = `Embedded: ${file.name}`;
-                        statusEl.className = 'text-[10px] text-emerald-700 font-semibold truncate';
-                    }
-                    if (thumbEl) {
-                        thumbEl.src = customLogoDataUrl;
-                        thumbEl.classList.remove('hidden');
-                    }
-                    if (resetBtn) resetBtn.classList.remove('hidden');
-                    renderAirlineLogo();
-                };
-                reader.readAsDataURL(file);
-            });
-            document.getElementById('resetLogoBtn').addEventListener('click', () => {
-                customLogoDataUrl = '';
-                document.getElementById('inAirlineLogo').value = '';
-                document.getElementById('inLogoPreset').value = 'batik';
-                const statusEl = document.getElementById('logoUploadStatus');
-                const thumbEl = document.getElementById('logoThumbPreview');
-                const resetBtn = document.getElementById('resetLogoBtn');
-                if (statusEl) {
-                    statusEl.innerHTML = 'Default: <code class="bg-slate-200 px-1 rounded">OD.png</code>';
-                    statusEl.className = 'text-[10px] text-slate-500 truncate';
-                }
-                if (thumbEl) {
-                    thumbEl.src = '';
-                    thumbEl.classList.add('hidden');
-                }
-                if (resetBtn) resetBtn.classList.add('hidden');
-                renderAirlineLogo();
-            });
+            document.getElementById('inAirlineLogo').addEventListener('change', handleAirlineLogoUpload);
+            document.getElementById('resetLogoBtn').addEventListener('click', resetAirlineLogo);
 
             // Buttons
             document.getElementById('addPassengerBtn').addEventListener('click', addPassenger);
             document.getElementById('generateDocIdBtn').addEventListener('click', generateRandomDocId);
 
-            // Mobile editor toggle
+            // Mobile Editor Toggle
             const toggleBtn = document.getElementById('toggleEditorBtn');
             const editorPanel = document.getElementById('editorPanel');
             toggleBtn.addEventListener('click', () => {
